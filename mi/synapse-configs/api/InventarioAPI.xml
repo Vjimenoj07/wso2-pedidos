@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- TAREA 5c: añadir faultSequence="ErrorSequence" en el <resource> -->
+<api context="/inventario" name="InventarioAPI" xmlns="http://ws.apache.org/ns/synapse">
+    <resource methods="GET" uri-template="/stock/{sku}">
+        <inSequence>
+            <!-- TAREA 4: referencia a CorrelationSequence -->
+
+            <!-- TAREA 5a: validacion del SKU -->
+
+            <!-- TAREA 2: REST -> SOAP (payloadFactory + call) -->
+
+            <!-- TAREA 3: SOAP/XML -> JSON (sustituye el bloque HOLA) -->
+
+            <!-- HOLA-INICIO: respuesta provisional para comprobar que MI esta vivo -->
+            <payloadFactory media-type="json">
+                <format>{"mensaje":"MI funcionando","sku":"$1"}</format>
+                <args>
+                    <arg evaluator="xml" expression="$ctx:uri.var.sku"/>
+                </args>
+            </payloadFactory>
+            <property name="messageType" value="application/json" scope="axis2"/>
+            <property name="ContentType" value="application/json" scope="axis2"/>
+            <respond/>
+            <!-- HOLA-FIN -->
+        </inSequence>
+        <outSequence/>
+    </resource>
+</api>

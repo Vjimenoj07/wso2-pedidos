@@ -1,0 +1,12 @@
+<timeout>
+    <duration>3000</duration>
+    <responseAction>fault</responseAction>
+</timeout>
+<suspendOnFailure>
+    <initialDuration>1000</initialDuration>
+    <progressionFactor>1.0</progressionFactor>
+    <maximumDuration>1000</maximumDuration>
+</suspendOnFailure>
+<markForSuspension>
+    <retriesBeforeSuspension>0</retriesBeforeSuspension>
+</markForSuspension>

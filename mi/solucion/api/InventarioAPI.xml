@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<api context="/inventario" name="InventarioAPI" xmlns="http://ws.apache.org/ns/synapse">
+    <resource methods="GET" uri-template="/stock/{sku}" faultSequence="ErrorSequence">
+        <inSequence>
+            <!-- TAREA 4: correlacion -->
+            <sequence key="CorrelationSequence"/>
+
+            <!-- TAREA 5a: validacion del SKU (formato AAA-000) -->
+            <filter source="$ctx:uri.var.sku" regex="^[A-Z]{3}-[0-9]{3}$">
+                <then/>
+                <else>
+                    <payloadFactory media-type="json">
+                        <format>{"error":{"code":"BAD_REQUEST","message":"SKU con formato invalido","correlationId":"$1"}}</format>
+                        <args>
+                            <arg evaluator="xml" expression="$ctx:correlationId"/>
+                        </args>
+                    </payloadFactory>
+                    <property name="HTTP_SC" value="400" scope="axis2"/>
+                    <property name="messageType" value="application/json" scope="axis2"/>
+                    <property name="ContentType" value="application/json" scope="axis2"/>
+                    <respond/>
+                </else>
+            </filter>
+
+            <!-- TAREA 2: REST -> SOAP -->
+            <payloadFactory media-type="xml">
+                <format>
+                    <soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:inv="http://aos.unex.es/inventario">
+                        <soapenv:Body>
+                            <inv:GetStockRequest>
+                                <inv:sku>$1</inv:sku>
+                            </inv:GetStockRequest>
+                        </soapenv:Body>
+                    </soapenv:Envelope>
+                </format>
+                <args>
+                    <arg evaluator="xml" expression="$ctx:uri.var.sku"/>
+                </args>
+            </payloadFactory>
+            <header name="Action" value="urn:GetStock"/>
+            <property name="HTTP_METHOD" value="POST" scope="axis2"/>
+            <property name="NO_ENTITY_BODY" scope="axis2" action="remove"/>
+            <property name="DISABLE_CHUNKING" scope="axis2" value="true"/>
+            <property name="REST_URL_POSTFIX" scope="axis2" action="remove"/>
+            <call>
+                <endpoint key="InventarioSOAP"/>
+            </call>
+
+            <!-- TAREA 3: SOAP/XML -> JSON -->
+            <filter xpath="boolean(//soapenv:Fault)" xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/">
+                <then>
+                    <filter xpath="normalize-space(//soapenv:Fault/faultstring) = 'PRODUCT_NOT_FOUND'">
+                        <then>
+                            <property name="faultCode" value="PRODUCT_NOT_FOUND"/>
+                            <property name="faultMessage" value="Producto sin registro en inventario"/>
+                            <property name="HTTP_SC" value="404" scope="axis2"/>
+                        </then>
+                        <else>
+                            <property name="faultCode" value="INVENTORY_BAD_RESPONSE"/>
+                            <property name="faultMessage" value="Respuesta SOAP de Inventario no valida"/>
+                            <property name="HTTP_SC" value="503" scope="axis2"/>
+                        </else>
+                    </filter>
+                    <payloadFactory media-type="json">
+                        <format>{"error":{"code":"$1","message":"$2","correlationId":"$3"}}</format>
+                        <args>
+                            <arg evaluator="xml" expression="$ctx:faultCode"/>
+                            <arg evaluator="xml" expression="$ctx:faultMessage"/>
+                            <arg evaluator="xml" expression="$ctx:correlationId"/>
+                        </args>
+                    </payloadFactory>
+                </then>
+                <else>
+                    <payloadFactory media-type="json">
+                        <format>{"sku":"$1","quantity":$2,"warehouse":"$3"}</format>
+                        <args>
+                            <arg xmlns:inv="http://aos.unex.es/inventario" evaluator="xml" expression="//inv:sku/text()"/>
+                            <arg xmlns:inv="http://aos.unex.es/inventario" evaluator="xml" expression="//inv:quantity/text()"/>
+                            <arg xmlns:inv="http://aos.unex.es/inventario" evaluator="xml" expression="//inv:warehouse/text()"/>
+                        </args>
+                    </payloadFactory>
+                    <property name="HTTP_SC" value="200" scope="axis2"/>
+                </else>
+            </filter>
+            <property name="X-Correlation-ID" expression="$ctx:correlationId" scope="transport"/>
+            <property name="messageType" value="application/json" scope="axis2"/>
+            <property name="ContentType" value="application/json" scope="axis2"/>
+            <respond/>
+        </inSequence>
+        <outSequence/>
+    </resource>
+</api>

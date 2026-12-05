@@ -1,0 +1,267 @@
+Ensayo final del laboratorio WSO2 MI 4.6.0 en Windows, con los cuatro puertos publicados en 127.0.0.1.
+Esqueleto aplicado. MI lo desplegara en unos segundos.
+Salida de scripts/reset-esqueleto.sh: 0
+
+== T0 · Arranque ==
+Network wso2-pedidos_backend Creating 
+ Network wso2-pedidos_backend Creating 
+ Network wso2-pedidos_backend Created 
+ Network wso2-pedidos_backend Created 
+ Container wso2-pedidos-inventario-1 Creating 
+ Container wso2-pedidos-catalogo-1 Creating 
+ Container wso2-pedidos-catalogo-1 Created 
+ Container wso2-pedidos-inventario-1 Created 
+ Container wso2-pedidos-mi-1 Creating 
+ Container wso2-pedidos-mi-1 Created 
+ Container wso2-pedidos-pedidos-1 Creating 
+ Container wso2-pedidos-pedidos-1 Created 
+ Container wso2-pedidos-inventario-1 Starting 
+ Container wso2-pedidos-catalogo-1 Starting 
+ Container wso2-pedidos-inventario-1 Started 
+ Container wso2-pedidos-inventario-1 Waiting 
+ Container wso2-pedidos-catalogo-1 Started 
+ Container wso2-pedidos-inventario-1 Healthy 
+ Container wso2-pedidos-mi-1 Starting 
+ Container wso2-pedidos-mi-1 Started 
+ Container wso2-pedidos-catalogo-1 Waiting 
+ Container wso2-pedidos-mi-1 Waiting 
+ Container wso2-pedidos-catalogo-1 Healthy 
+ Container wso2-pedidos-mi-1 Healthy 
+ Container wso2-pedidos-pedidos-1 Starting 
+ Container wso2-pedidos-pedidos-1 Started 
+ Container wso2-pedidos-catalogo-1 Waiting 
+ Container wso2-pedidos-inventario-1 Waiting 
+ Container wso2-pedidos-mi-1 Waiting 
+ Container wso2-pedidos-pedidos-1 Waiting 
+ Container wso2-pedidos-mi-1 Healthy 
+ Container wso2-pedidos-catalogo-1 Healthy 
+ Container wso2-pedidos-inventario-1 Healthy 
+ Container wso2-pedidos-pedidos-1 Healthy
+Salida de 130: 0
+Arranque hasta healthy: 16.98 s
+NAME                        IMAGE              COMMAND            SERVICE      CREATED          STATUS                    PORTS
+wso2-pedidos-catalogo-1     aos/catalogo:1     "python app.py"    catalogo     17 seconds ago   Up 16 seconds (healthy)   127.0.0.1:8082->8082/tcp
+wso2-pedidos-inventario-1   aos/inventario:1   "python app.py"    inventario   17 seconds ago   Up 16 seconds (healthy)   127.0.0.1:8081->8081/tcp
+wso2-pedidos-mi-1           aos/wso2mi:4.6.0   "/entrypoint.sh"   mi           17 seconds ago   Up 11 seconds (healthy)   127.0.0.1:8290->8290/tcp
+wso2-pedidos-pedidos-1      aos/pedidos:1      "python app.py"    pedidos      17 seconds ago   Up 5 seconds (healthy)    127.0.0.1:8080->8080/tcp
+Salida de ps: 0
+Catálogo directo → HTTP 200, 0.012s, {'Content-Type': 'application/json', 'X-Correlation-ID': '2fb09742-a359-47c5-8084-dc52fa6a56fd'} [{"sku": "MON-001", "name": "Monitor 24 pulgadas", "price": 129.9}, {"sku": "TEC-002", "name": "Teclado mecanico", "price": 59.5}, {"sku": "RAT-003", "name": "Raton inalambrico", "price": 24.0}, {"sku": "CAB-004", "name": "Cable HDMI 2 m", "price": 9.95}]
+OK    | Catálogo directo
+MI con el esqueleto → HTTP 200, 0.057s, {'Content-Type': 'application/json; charset=UTF-8'} {"mensaje":"MI funcionando","sku":"MON-001"}
+OK    | MI con el esqueleto
+Duración técnica del bloque: 17.25 s
+
+== T1 · SOAP y WSDL ==
+WSDL descargado idéntico al contrato → HTTP 200, 0.003s, {'Content-Type': 'text/xml; charset=utf-8', 'X-Inventario-Version': '1'} <?xml version="1.0" encoding="UTF-8"?>
+<definitions name="InventarioService"
+    targetNamespace="http://aos.unex.es/inventario"
+    xmlns="http://schemas.xmlsoap.org/wsdl/"
+    xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+    xmlns:tns="http://aos.unex.es/inventario"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+
+  <types>
+    <xsd:schema targetNamespace="http://aos.unex.es/inventario" elementFormDefault="qualified">
+      <xsd:element name="GetStockRequest">
+        <xsd:complexType>
+OK    | WSDL descargado idéntico al contrato
+SOAP MON-001 → HTTP 200, 0.004s, {'Content-Type': 'text/xml; charset=utf-8', 'X-Inventario-Version': '1'} <?xml version="1.0" encoding="UTF-8"?><soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:inv="http://aos.unex.es/inventario"><soapenv:Body><inv:GetStockResponse><inv:sku>MON-001</inv:sku><inv:quantity>15</inv:quantity><inv:warehouse>A1</inv:warehouse></inv:GetStockResponse></soapenv:Body></soapenv:Envelope>
+OK    | SOAP MON-001
+SOAP con SKU inexistente → HTTP 500, 0.003s, {'Content-Type': 'text/xml; charset=utf-8', 'X-Inventario-Version': '1'} <?xml version="1.0" encoding="UTF-8"?><soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:inv="http://aos.unex.es/inventario"><soapenv:Body><soapenv:Fault><faultcode>soapenv:Client</faultcode><faultstring>PRODUCT_NOT_FOUND</faultstring></soapenv:Fault></soapenv:Body></soapenv:Envelope>
+OK    | SOAP con SKU inexistente
+Duración técnica del bloque: 0.01 s
+
+== T2 · REST → SOAP con respuesta provisional ==
+OK    | T2 llega a Inventario con HOLA todavía presente
+T2 aún responde con el JSON provisional → HTTP 200, 0.010s, {'Content-Type': 'application/json; charset=utf-8', 'X-Inventario-Version': '1'} {"mensaje":"MI funcionando","sku":"MON-001"}
+OK    | T2 aún responde con el JSON provisional
+Duración técnica del bloque: 10.12 s
+
+== T3 · SOAP → JSON y pedido ==
+MI devuelve JSON de MON-001 → HTTP 200, 0.007s, {'Content-Type': 'application/json; charset=utf-8', 'X-Correlation-ID': '', 'X-Inventario-Version': '1'} {"sku":"MON-001","quantity":15,"warehouse":"A1"}
+OK    | MI devuelve JSON de MON-001
+MI transforma Fault en 404 → HTTP 404, 0.011s, {'Content-Type': 'application/json; charset=utf-8', 'X-Correlation-ID': '', 'X-Inventario-Version': '1'} {"error":{"code":"PRODUCT_NOT_FOUND","message":"Producto sin registro en inventario","correlationId":""}}
+OK    | MI transforma Fault en 404
+Pedido end-to-end → HTTP 201, 0.038s, {'Content-Type': 'application/json', 'X-Correlation-ID': '236c1645-e21a-42d9-89fd-3aa5a8b20158'} {"id": 7, "sku": "MON-001", "quantity": 2, "status": "ACCEPTED", "total": 259.8, "stockSeen": 15, "correlationId": "236c1645-e21a-42d9-89fd-3aa5a8b20158"}
+OK    | Pedido end-to-end
+Duración técnica del bloque: 15.51 s
+
+== T4 · Correlación ==
+Consulta directa correlacionada → HTTP 200, 0.006s, {'Content-Type': 'application/json; charset=utf-8', 'X-Correlation-ID': 'ensayo-t4-mi', 'X-Inventario-Version': '1'} {"sku":"MON-001","quantity":15,"warehouse":"A1"}
+OK    | Consulta directa correlacionada
+OK    | MI devuelve el identificador de correlación del cliente
+Pedido con traza → HTTP 201, 0.014s, {'Content-Type': 'application/json', 'X-Correlation-ID': 'ensayo-t4-pedido'} {"id": 8, "sku": "RAT-003", "quantity": 1, "status": "ACCEPTED", "total": 24.0, "stockSeen": 42, "correlationId": "ensayo-t4-pedido"}
+OK    | Pedido con traza
+[pedidos] corr=ensayo-t4-pedido order=8 sku=RAT-003 qty=1 -> ACCEPTED
+OK    | Traza de extremo a extremo en pedidos
+[catalogo] corr=ensayo-t4-pedido GET /products/RAT-003 -> 200
+OK    | Traza de extremo a extremo en catalogo
+[2026-12-05 19:18:22,362]  INFO {LogMediator} - {api:InventarioAPI} evento = peticion-recibida, correlationId = ensayo-t4-pedido, sku = RAT-003 
+OK    | Traza de extremo a extremo en mi
+[inventario] corr=ensayo-t4-pedido sku=RAT-003 quantity=42
+OK    | Traza de extremo a extremo en inventario
+Duración técnica del bloque: 17.87 s
+
+== T5 · Validación, aislamiento y tiempo de espera ==
+SKU inválido → HTTP 400, 0.006s, {'Content-Type': 'application/json; charset=UTF-8', 'X-Correlation-ID': 'urn:uuid:69a0c251-0ada-48c4-a6db-ac5d69f93213'} {"error":{"code":"BAD_REQUEST","message":"SKU con formato invalido","correlationId":"urn:uuid:69a0c251-0ada-48c4-a6db-ac5d69f93213"}}
+OK    | SKU inválido
+Container wso2-pedidos-inventario-1 Stopping 
+ Container wso2-pedidos-inventario-1 Stopped
+Salida de inventario: 0
+Aislamiento: pedido con Inventario caído → HTTP 503, 3.283s, {'Content-Type': 'application/json', 'X-Correlation-ID': 'd0e82bbe-8f66-4480-b925-36be10591a58'} {"error": {"code": "INVENTORY_UNAVAILABLE", "message": "Inventario no disponible o fuera de tiempo", "correlationId": "d0e82bbe-8f66-4480-b925-36be10591a58"}}
+OK    | Aislamiento: pedido con Inventario caído
+Aislamiento: Catálogo sigue operativo → HTTP 200, 0.018s, {'Content-Type': 'application/json', 'X-Correlation-ID': '1a17719b-a6e1-46d0-afd3-4f6076619a0e'} [{"sku": "MON-001", "name": "Monitor 24 pulgadas", "price": 129.9}, {"sku": "TEC-002", "name": "Teclado mecanico", "price": 59.5}, {"sku": "RAT-003", "name": "Raton inalambrico", "price": 24.0}, {"sku": "CAB-004", "name": "Cable HDMI 2 m", "price": 9.95}]
+OK    | Aislamiento: Catálogo sigue operativo
+Container wso2-pedidos-inventario-1 Starting 
+ Container wso2-pedidos-inventario-1 Started
+Salida de inventario: 0
+Configuración del simulador 5000 ms → HTTP 200, 0.002s, {'Content-Type': 'application/json', 'X-Inventario-Version': '1'} {"delay_ms": 5000}
+OK    | Configuración del simulador 5000 ms
+Timeout de MI, intento 1 → HTTP 503, 3.061s, {'Content-Type': 'application/json; charset=UTF-8', 'X-Correlation-ID': 'urn:uuid:ee44fa9a-ceb6-4494-987e-f503d027ceae'} {"error":{"code":"INVENTORY_UNAVAILABLE","message":"Inventario no disponible o fuera de tiempo","correlationId":"urn:uuid:ee44fa9a-ceb6-4494-987e-f503d027ceae"}}
+OK    | Timeout de MI, intento 1
+OK    | Timeout de MI cercano a 3 s, intento 1
+Timeout de MI, intento 2 → HTTP 503, 3.301s, {'Content-Type': 'application/json; charset=UTF-8', 'X-Correlation-ID': 'urn:uuid:ef200f25-edbb-454d-951e-01e53934f8f6'} {"error":{"code":"INVENTORY_UNAVAILABLE","message":"Inventario no disponible o fuera de tiempo","correlationId":"urn:uuid:ef200f25-edbb-454d-951e-01e53934f8f6"}}
+OK    | Timeout de MI, intento 2
+OK    | Timeout de MI cercano a 3 s, intento 2
+Timeout de MI, intento 3 → HTTP 503, 3.299s, {'Content-Type': 'application/json; charset=UTF-8', 'X-Correlation-ID': 'urn:uuid:5f3ad9b7-01a9-430b-99bd-773bcd328d3b'} {"error":{"code":"INVENTORY_UNAVAILABLE","message":"Inventario no disponible o fuera de tiempo","correlationId":"urn:uuid:5f3ad9b7-01a9-430b-99bd-773bcd328d3b"}}
+OK    | Timeout de MI, intento 3
+OK    | Timeout de MI cercano a 3 s, intento 3
+Configuración del simulador 0 ms → HTTP 200, 0.024s, {'Content-Type': 'application/json', 'X-Inventario-Version': '1'} {"delay_ms": 0}
+OK    | Configuración del simulador 0 ms
+Duración técnica del bloque: 42.56 s
+
+== Ejercicio de available ==
+Ejercicio TEC-002 → HTTP 200, 0.027s, {'Content-Type': 'application/json; charset=utf-8', 'X-Correlation-ID': 'urn:uuid:04435c1c-9796-4009-a57c-5bc40a0c9268', 'X-Inventario-Version': '1'} {"sku":"TEC-002","quantity":0,"warehouse":"B2","available":false}
+OK    | Ejercicio TEC-002
+Ejercicio MON-001 → HTTP 200, 0.007s, {'Content-Type': 'application/json; charset=utf-8', 'X-Correlation-ID': 'urn:uuid:f97fd099-e7c5-4226-b3b5-0e8ddd222bc5', 'X-Inventario-Version': '1'} {"sku":"MON-001","quantity":15,"warehouse":"A1","available":true}
+OK    | Ejercicio MON-001
+Duración técnica del bloque: 7.11 s
+
+== Aplicar la solución entregada ==
+Solucion aplicada. MI la desplegara en unos segundos.
+Salida de scripts/aplicar-solucion.sh: 0
+Duración técnica del bloque: 19.76 s
+
+== Contratos REST y Fault SOAP técnico ==
+Sonda de Pedidos → HTTP 200, 0.002s, {'Content-Type': 'application/json', 'X-Correlation-ID': '9654ed86-2646-477d-baea-3d7ba42bfd72'} {"status": "UP"}
+OK    | Sonda de Pedidos
+Sonda de Catálogo → HTTP 200, 0.012s, {'Content-Type': 'application/json', 'X-Correlation-ID': '53e923d0-2174-42c3-a4c8-48270d2ca853'} {"status": "UP"}
+OK    | Sonda de Catálogo
+Detalle de Catálogo → HTTP 200, 0.002s, {'Content-Type': 'application/json', 'X-Correlation-ID': '846b58c4-bdde-46d6-8e97-0279eaa11ba9'} {"sku": "MON-001", "name": "Monitor 24 pulgadas", "price": 129.9}
+OK    | Detalle de Catálogo
+Producto inexistente en Catálogo → HTTP 404, 0.002s, {'Content-Type': 'application/json', 'X-Correlation-ID': '51d6e0ed-98e9-4cbf-b18b-e9d516277beb'} {"error": {"code": "PRODUCT_NOT_FOUND", "message": "Producto ZZZ-999 inexistente", "correlationId": "51d6e0ed-98e9-4cbf-b18b-e9d516277beb"}}
+OK    | Producto inexistente en Catálogo
+Alta de pedido para verificar el contrato → HTTP 201, 0.023s, {'Content-Type': 'application/json', 'X-Correlation-ID': '0731048e-a654-4c0d-8890-d33912939360'} {"id": 9, "sku": "MON-001", "quantity": 1, "status": "ACCEPTED", "total": 129.9, "stockSeen": 15, "correlationId": "0731048e-a654-4c0d-8890-d33912939360"}
+OK    | Alta de pedido para verificar el contrato
+Lectura del pedido persistido → HTTP 200, 0.002s, {'Content-Type': 'application/json', 'X-Correlation-ID': '41d2ccda-8e3d-4c90-9b36-a0001657a853'} {"id": 9, "sku": "MON-001", "quantity": 1, "status": "ACCEPTED", "total": 129.9, "correlation_id": "0731048e-a654-4c0d-8890-d33912939360"}
+OK    | Lectura del pedido persistido
+Fault SOAP técnico se traduce a 503 → HTTP 503, 0.007s, {'Content-Type': 'application/json; charset=utf-8', 'X-Correlation-ID': 'urn:uuid:53f0e1e5-350a-4bde-b644-de5b82c46cb0', 'X-Inventario-Version': '1'} {"error":{"code":"INVENTORY_BAD_RESPONSE","message":"Respuesta SOAP de Inventario no valida","correlationId":"urn:uuid:53f0e1e5-350a-4bde-b644-de5b82c46cb0"}}
+OK    | Fault SOAP técnico se traduce a 503
+El error técnico se propaga al pedido como 503 → HTTP 503, 0.029s, {'Content-Type': 'application/json', 'X-Correlation-ID': 'baf3f91a-a608-4dcf-a359-ba0052c1e002'} {"error": {"code": "INVENTORY_BAD_RESPONSE", "message": "Respuesta SOAP de Inventario no valida", "correlationId": "baf3f91a-a608-4dcf-a359-ba0052c1e002"}}
+OK    | El error técnico se propaga al pedido como 503
+OK    | El pedido válido se recupera al restaurar la operación SOAP
+Duración técnica del bloque: 33.61 s
+
+== Pruebas suministradas ==
+# Pruebas 2026-12-05T20:20:06+01:00
+## 1. Consulta valida
+PASS | pedido valido (MON-001 x1) | esperado=201 obtenido=201
+   cuerpo: {"id": 10, "sku": "MON-001", "quantity": 1, "status": "ACCEPTED", "total": 129.9, "stockSeen": 15, "correlationId": "13feeb0e-933f-457e-9d41-6e87c0ff6d22"}
+PASS | pedido sin stock (TEC-002 x1) | esperado=409 obtenido=409
+PASS | MI directo: JSON de existencias | esperado=200 obtenido=200
+   cuerpo: {"sku":"MON-001","quantity":15,"warehouse":"A1"}
+## 2. Solicitud mal formada
+PASS | Pedidos: cuerpo invalido | esperado=400 obtenido=400
+PASS | MI directo: SKU invalido | esperado=400 obtenido=400
+   cuerpo: {"error":{"code":"BAD_REQUEST","message":"SKU con formato invalido","correlationId":"urn:uuid:11efa020-9fbf-4d58-8319-907742a32eca"}}
+## 3. Producto inexistente
+PASS | Pedidos: producto desconocido | esperado=404 obtenido=404
+PASS | MI directo: SKU valido sin registro | esperado=404 obtenido=404
+   cuerpo: {"error":{"code":"PRODUCT_NOT_FOUND","message":"Producto sin registro en inventario","correlationId":"urn:uuid:f38a357b-9b52-44e0-a81a-4c87c0cc21b4"}}
+## 4. Inventario no disponible (aislamiento)
+PASS | Pedidos con Inventario caido | esperado=503 obtenido=503
+   cuerpo: {"error": {"code": "INVENTORY_UNAVAILABLE", "message": "Inventario no disponible o fuera de tiempo", "correlationId": "e428af50-df56-4f72-a464-a161ae7aa364"}}
+PASS | Catalogo sigue operativo | esperado=200 obtenido=200
+## 5. Respuesta fuera de tiempo (MI corta a los 3 s)
+PASS | timeout -> 503 controlado por MI | esperado=503 obtenido=503
+   duracion: 3.709968 s (esperado ~3 s)
+## 6. Trazabilidad (X-Correlation-ID)
+PASS | id traza-1796498425 presente en logs de pedidos | esperado=1 obtenido=1
+PASS | id traza-1796498425 presente en logs de catalogo | esperado=1 obtenido=1
+PASS | id traza-1796498425 presente en logs de mi | esperado=1 obtenido=1
+PASS | id traza-1796498425 presente en logs de inventario | esperado=1 obtenido=1
+
+RESUMEN: 14 OK, 0 fallos
+Salida de tests/pruebas.sh: 0
+OK    | Script funcional de la entrega
+Duración técnica del bloque: 21.57 s
+
+== Actualizar Inventario sin reiniciar el resto ==
+Version actual de Inventario: 1
+ Container wso2-pedidos-inventario-1 Recreate 
+ Container wso2-pedidos-inventario-1 Recreated 
+ Container wso2-pedidos-inventario-1 Starting 
+ Container wso2-pedidos-inventario-1 Started 
+ Container wso2-pedidos-inventario-1 Waiting 
+ Container wso2-pedidos-inventario-1 Healthy 
+Version nueva de Inventario: 2
+Pedido tras la actualizacion: HTTP 201 (esperado 201)
+OK  pedidos no se reinicio
+OK  catalogo no se reinicio
+OK  mi no se reinicio
+Salida de tests/actualizacion.sh: 0
+Inventario v2 responde con el mismo contrato SOAP → HTTP 200, 0.003s, {'Content-Type': 'text/xml; charset=utf-8', 'X-Inventario-Version': '2'} <?xml version="1.0" encoding="UTF-8"?><soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:inv="http://aos.unex.es/inventario"><soapenv:Body><inv:GetStockResponse><inv:sku>MON-001</inv:sku><inv:quantity>15</inv:quantity><inv:warehouse>A1</inv:warehouse></inv:GetStockResponse></soapenv:Body></soapenv:Envelope>
+OK    | Inventario v2 responde con el mismo contrato SOAP
+OK    | Inventario expone la etiqueta de versión 2
+OK    | Actualización sin reiniciar los otros servicios
+Duración técnica del bloque: 11.83 s
+
+== Benchmark suministrado ==
+# Benchmark 2026-12-05T20:20:39+01:00  (N=200, secuencial, 20 CPUs)
+## En reposo
+wso2-pedidos-mi-1: CPU 0.72%  MEM 757.9MiB / 7.643GiB
+wso2-pedidos-inventario-1: CPU 0.01%  MEM 15.95MiB / 7.643GiB
+## Latencia
+directo-SOAP           n=200  mediana=2.4 ms  p95=3.6 ms  errores=0
+via-MI (REST->SOAP)    n=200  mediana=5.5 ms  p95=7.1 ms  errores=0
+## Consumo durante carga directa
+wso2-pedidos-mi-1: CPU 4.17%  MEM 781.4MiB / 7.643GiB
+wso2-pedidos-inventario-1: CPU 3.13%  MEM 29.02MiB / 7.643GiB
+## Consumo durante carga via MI
+wso2-pedidos-mi-1: CPU 31.77%  MEM 782.6MiB / 7.643GiB
+wso2-pedidos-inventario-1: CPU 3.25%  MEM 29.1MiB / 7.643GiB
+Salida de 200: 0
+OK    | Benchmark con 200 peticiones y cero errores por camino
+Duración técnica del bloque: 38.88 s
+
+== Restablecer el esqueleto ==
+Esqueleto aplicado. MI lo desplegara en unos segundos.
+Salida de scripts/reset-esqueleto.sh: 0
+OK    | Reset restaura la API provisional en caliente
+Secuencias del laboratorio todavía dentro de MI: ninguna
+OK    | Reset retira las dos secuencias de la solución del runtime
+Duración técnica del bloque: 6.50 s
+
+== Cierre del guion · docker compose down (conserva los datos) ==
+Container wso2-pedidos-pedidos-1 Stopping 
+ Container wso2-pedidos-pedidos-1 Stopped 
+ Container wso2-pedidos-pedidos-1 Removing 
+ Container wso2-pedidos-pedidos-1 Removed 
+ Container wso2-pedidos-catalogo-1 Stopping 
+ Container wso2-pedidos-mi-1 Stopping 
+ Container wso2-pedidos-catalogo-1 Stopped 
+ Container wso2-pedidos-catalogo-1 Removing 
+ Container wso2-pedidos-catalogo-1 Removed 
+ Container wso2-pedidos-mi-1 Stopped 
+ Container wso2-pedidos-mi-1 Removing 
+ Container wso2-pedidos-mi-1 Removed 
+ Container wso2-pedidos-inventario-1 Stopping 
+ Container wso2-pedidos-inventario-1 Stopped 
+ Container wso2-pedidos-inventario-1 Removing 
+ Container wso2-pedidos-inventario-1 Removed 
+ Network wso2-pedidos_backend Removing 
+ Network wso2-pedidos_backend Removed
+Salida de down: 0
+Duración técnica del bloque: 11.97 s
+
+Comprobaciones con fallo en el ensayo: 0

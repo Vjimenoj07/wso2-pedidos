@@ -1,0 +1,66 @@
+name: wso2-pedidos
+
+services:
+  catalogo:
+    build: ./catalogo
+    image: aos/catalogo:1
+    ports: ["127.0.0.1:8082:8082"]
+    volumes: ["catalogo-data:/data"]
+    networks: [backend]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:8082/health')"]
+      interval: 5s
+      retries: 10
+
+  inventario:                     # sistema heredado simulado (SOAP/XML)
+    build:
+      context: .
+      dockerfile: inventario/Dockerfile
+      args: { INVENTARIO_VERSION: "${INVENTARIO_VERSION:-1}" }
+    image: aos/inventario:${INVENTARIO_VERSION:-1}
+    ports: ["127.0.0.1:8081:8081"]
+    volumes: ["inventario-data:/data"]
+    networks: [backend]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:8081/health')"]
+      interval: 5s
+      retries: 10
+
+  mi:                             # WSO2 Micro Integrator: unica via de acceso a Inventario
+    build: ./mi
+    image: aos/wso2mi:4.6.0
+    ports: ["127.0.0.1:8290:8290"]
+    volumes: ["./mi/synapse-configs:/deploy:ro"]
+    networks: [backend]
+    depends_on:
+      inventario: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/localhost/8290'"]
+      interval: 10s
+      retries: 20
+      start_period: 40s
+
+  pedidos:
+    build: ./pedidos
+    image: aos/pedidos:1
+    ports: ["127.0.0.1:8080:8080"]
+    environment:
+      CATALOGO_URL: http://catalogo:8082
+      MI_URL: http://mi:8290/inventario
+    volumes: ["pedidos-data:/data"]
+    networks: [backend]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:8080/health')"]
+      interval: 5s
+      retries: 10
+    depends_on:
+      catalogo: { condition: service_healthy }
+      mi: { condition: service_healthy }
+
+networks:
+  backend:
+
+volumes:
+  catalogo-data:
+  inventario-data:
+  pedidos-data:

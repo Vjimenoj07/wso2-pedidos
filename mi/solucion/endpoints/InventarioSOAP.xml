@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<endpoint name="InventarioSOAP" xmlns="http://ws.apache.org/ns/synapse">
+    <address uri="http://inventario:8081/inventory" format="soap11">
+        <!-- TAREA 5b: tiempo maximo de espera y suspension corta -->
+        <timeout>
+            <duration>3000</duration>
+            <responseAction>fault</responseAction>
+        </timeout>
+        <suspendOnFailure>
+            <initialDuration>1000</initialDuration>
+            <progressionFactor>1.0</progressionFactor>
+            <maximumDuration>1000</maximumDuration>
+        </suspendOnFailure>
+        <markForSuspension>
+            <retriesBeforeSuspension>0</retriesBeforeSuspension>
+        </markForSuspension>
+    </address>
+</endpoint>

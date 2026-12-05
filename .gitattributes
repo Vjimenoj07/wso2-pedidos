@@ -1,0 +1,11 @@
+# Los scripts y el entrypoint se ejecutan en Linux (contenedores, WSL, Git Bash): siempre fin de linea LF.
+*.sh text eol=lf
+mi/entrypoint.sh text eol=lf
+*.xml text eol=lf
+*.py text eol=lf
+*.yml text eol=lf
+Dockerfile text eol=lf
+
+# Archivos de entrega
+*.pdf binary
+*.pptx binary

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions name="InventarioService"
+    targetNamespace="http://aos.unex.es/inventario"
+    xmlns="http://schemas.xmlsoap.org/wsdl/"
+    xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+    xmlns:tns="http://aos.unex.es/inventario"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+
+  <types>
+    <xsd:schema targetNamespace="http://aos.unex.es/inventario" elementFormDefault="qualified">
+      <xsd:element name="GetStockRequest">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="sku" type="xsd:string"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+      <xsd:element name="GetStockResponse">
+        <xsd:complexType><xsd:sequence>
+          <xsd:element name="sku" type="xsd:string"/>
+          <xsd:element name="quantity" type="xsd:int"/>
+          <xsd:element name="warehouse" type="xsd:string"/>
+        </xsd:sequence></xsd:complexType>
+      </xsd:element>
+    </xsd:schema>
+  </types>
+
+  <message name="GetStockIn"><part name="parameters" element="tns:GetStockRequest"/></message>
+  <message name="GetStockOut"><part name="parameters" element="tns:GetStockResponse"/></message>
+
+  <portType name="InventarioPort">
+    <operation name="GetStock">
+      <input message="tns:GetStockIn"/>
+      <output message="tns:GetStockOut"/>
+    </operation>
+  </portType>
+
+  <binding name="InventarioBinding" type="tns:InventarioPort">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <operation name="GetStock">
+      <soap:operation soapAction="urn:GetStock"/>
+      <input><soap:body use="literal"/></input>
+      <output><soap:body use="literal"/></output>
+    </operation>
+  </binding>
+
+  <service name="InventarioService">
+    <port name="InventarioPort" binding="tns:InventarioBinding">
+      <soap:address location="http://inventario:8081/inventory"/>
+    </port>
+  </service>
+</definitions>

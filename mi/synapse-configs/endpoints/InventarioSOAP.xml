@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<endpoint name="InventarioSOAP" xmlns="http://ws.apache.org/ns/synapse">
+    <address uri="http://inventario:8081/inventory" format="soap11">
+        <!-- TAREA 5b: añadir aqui timeout y suspension (ver guion) -->
+    </address>
+</endpoint>

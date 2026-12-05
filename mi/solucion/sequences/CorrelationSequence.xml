@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sequence name="CorrelationSequence" xmlns="http://ws.apache.org/ns/synapse">
+    <!-- Lee X-Correlation-ID; si no llega, genera uno a partir del MessageID de MI -->
+    <property name="correlationId" expression="$trp:X-Correlation-ID" scope="default" type="STRING"/>
+    <filter xpath="string-length($ctx:correlationId) = 0">
+        <then>
+            <property name="correlationId" expression="get-property('MessageID')" scope="default" type="STRING"/>
+        </then>
+        <else/>
+    </filter>
+    <!-- Se propaga hacia el backend SOAP en la cabecera HTTP -->
+    <property name="X-Correlation-ID" expression="$ctx:correlationId" scope="transport"/>
+    <log level="custom">
+        <property name="evento" value="peticion-recibida"/>
+        <property name="correlationId" expression="$ctx:correlationId"/>
+        <property name="sku" expression="$ctx:uri.var.sku"/>
+    </log>
+</sequence>

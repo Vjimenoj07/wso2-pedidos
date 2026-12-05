@@ -1,0 +1,10 @@
+<!-- Ejercicio final: en la rama <else> de TAREA 3, sustituye el payloadFactory JSON por este -->
+<payloadFactory media-type="json">
+    <format>{"sku":"$1","quantity":$2,"warehouse":"$3","available":$4}</format>
+    <args>
+        <arg xmlns:inv="http://aos.unex.es/inventario" evaluator="xml" expression="//inv:sku/text()"/>
+        <arg xmlns:inv="http://aos.unex.es/inventario" evaluator="xml" expression="//inv:quantity/text()"/>
+        <arg xmlns:inv="http://aos.unex.es/inventario" evaluator="xml" expression="//inv:warehouse/text()"/>
+        <arg xmlns:inv="http://aos.unex.es/inventario" evaluator="xml" expression="boolean(//inv:quantity/text() &gt; 0)"/>
+    </args>
+</payloadFactory>

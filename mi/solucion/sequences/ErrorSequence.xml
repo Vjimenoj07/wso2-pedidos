@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sequence name="ErrorSequence" xmlns="http://ws.apache.org/ns/synapse">
+    <log level="custom">
+        <property name="evento" value="error-en-integracion"/>
+        <property name="correlationId" expression="$ctx:correlationId"/>
+        <property name="codigo" expression="$ctx:ERROR_CODE"/>
+        <property name="detalle" expression="$ctx:ERROR_MESSAGE"/>
+    </log>
+    <payloadFactory media-type="json">
+        <format>{"error":{"code":"INVENTORY_UNAVAILABLE","message":"Inventario no disponible o fuera de tiempo","correlationId":"$1"}}</format>
+        <args>
+            <arg evaluator="xml" expression="$ctx:correlationId"/>
+        </args>
+    </payloadFactory>
+    <property name="HTTP_SC" value="503" scope="axis2"/>
+    <property name="X-Correlation-ID" expression="$ctx:correlationId" scope="transport"/>
+    <property name="messageType" value="application/json" scope="axis2"/>
+    <property name="ContentType" value="application/json" scope="axis2"/>
+    <respond/>
+</sequence>

@@ -1,0 +1,15 @@
+<filter source="$ctx:uri.var.sku" regex="^[A-Z]{3}-[0-9]{3}$">
+    <then/>
+    <else>
+        <payloadFactory media-type="json">
+            <format>{"error":{"code":"BAD_REQUEST","message":"SKU con formato invalido","correlationId":"$1"}}</format>
+            <args>
+                <arg evaluator="xml" expression="$ctx:correlationId"/>
+            </args>
+        </payloadFactory>
+        <property name="HTTP_SC" value="400" scope="axis2"/>
+        <property name="messageType" value="application/json" scope="axis2"/>
+        <property name="ContentType" value="application/json" scope="axis2"/>
+        <respond/>
+    </else>
+</filter>

@@ -1,0 +1,22 @@
+<payloadFactory media-type="xml">
+    <format>
+        <soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:inv="http://aos.unex.es/inventario">
+            <soapenv:Body>
+                <inv:GetStockRequest>
+                    <inv:sku>$1</inv:sku>
+                </inv:GetStockRequest>
+            </soapenv:Body>
+        </soapenv:Envelope>
+    </format>
+    <args>
+        <arg evaluator="xml" expression="$ctx:uri.var.sku"/>
+    </args>
+</payloadFactory>
+<header name="Action" value="urn:GetStock"/>
+<property name="HTTP_METHOD" value="POST" scope="axis2"/>
+<property name="NO_ENTITY_BODY" scope="axis2" action="remove"/>
+<property name="DISABLE_CHUNKING" scope="axis2" value="true"/>
+<property name="REST_URL_POSTFIX" scope="axis2" action="remove"/>
+<call>
+    <endpoint key="InventarioSOAP"/>
+</call>

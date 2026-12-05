@@ -1,0 +1,5 @@
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:inv="http://aos.unex.es/inventario">
+  <soapenv:Body>
+    <inv:GetStockRequest><inv:sku>MON-001</inv:sku></inv:GetStockRequest>
+  </soapenv:Body>
+</soapenv:Envelope>
