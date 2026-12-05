@@ -125,9 +125,9 @@ curl -s "localhost:8081/inventory?wsdl" | head -5     # Inventario: WSDL del ser
 curl -s localhost:8290/inventario/stock/MON-001       # MI: {"mensaje":"MI funcionando","sku":"MON-001"}
 ```
 
-Si los tres `curl` responden, el entorno está listo para la sesión. Para la práctica sigue `docs/GUION.md`.
+Si los tres `curl` responden, puedes empezar la [práctica](PRACTICA.md).
 
-**Pruebas completas (solo el equipo ponente).** Requieren aplicar antes la solución:
+**Comprobaciones del laboratorio.** Para ejecutarlas después de la práctica, aplica la solución completa.
 
 ```bash
 scripts/aplicar-solucion.sh
@@ -151,7 +151,7 @@ docker image rm aos/pedidos:1 aos/catalogo:1 aos/inventario:1 aos/inventario:2 a
 
 Para demostrar la actualización sin red, construye antes la segunda imagen con `INVENTARIO_VERSION=2 docker compose build inventario` desde Bash.
 
-Con las imágenes ya construidas, `docker compose up -d --wait --no-build --pull never` **no necesita red**. El equipo ponente puede además exportarlas para repartirlas:
+Con las imágenes ya construidas, `docker compose up -d --wait --no-build --pull never` **no necesita red**. También puedes exportarlas para llevarlas a otro equipo.
 
 ```bash
 docker save -o imagenes.tar aos/pedidos:1 aos/catalogo:1 aos/inventario:1 aos/inventario:2 aos/wso2mi:4.6.0

@@ -1,3 +1,2 @@
 tests/resultados/*
 !tests/resultados/.gitkeep
-!tests/resultados/ensayo-final.txt

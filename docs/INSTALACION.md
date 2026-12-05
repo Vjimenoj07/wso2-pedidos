@@ -31,13 +31,13 @@ Todo el trabajo se ejecuta en contenedores Docker. **No hace falta instalar Java
    ```
 5. **Parar:** `docker compose down` (añade `-v` para borrar también los datos).
 
-Si el paso 4 funciona, estás listo para la sesión.
+Si el paso 4 funciona, puedes empezar la [práctica](PRACTICA.md).
 
 ## Si no hay Internet en el aula
 
 Para demostrar la actualización sin red, construye antes la segunda imagen con `INVENTARIO_VERSION=2 docker compose build inventario` desde Bash.
 
-Con las imágenes ya construidas en casa, `docker compose up -d --wait --no-build --pull never` **no necesita red**. Alternativa: el equipo ponente puede exportar las imágenes (`docker save -o imagenes.tar aos/pedidos:1 aos/catalogo:1 aos/inventario:1 aos/inventario:2 aos/wso2mi:4.6.0`) y cargarlas con `docker load -i imagenes.tar`.
+Con las imágenes ya construidas en casa, `docker compose up -d --wait --no-build --pull never` **no necesita red**. También puedes exportar las imágenes (`docker save -o imagenes.tar aos/pedidos:1 aos/catalogo:1 aos/inventario:1 aos/inventario:2 aos/wso2mi:4.6.0`) y cargarlas con `docker load -i imagenes.tar`.
 
 ## Problemas frecuentes
 
