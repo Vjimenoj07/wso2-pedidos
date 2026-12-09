@@ -17,7 +17,7 @@ Todo el entorno se ejecuta en contenedores Docker (sin máquinas virtuales). **N
 |---|---|---|---|
 | Docker Desktop (Windows/macOS) o Docker Engine (Linux) | reciente | Sí | Construir y ejecutar los 4 contenedores |
 | Plugin Docker Compose **v2** (`docker compose`) | v2 reciente | Sí | `docker-compose.yml` (el comando antiguo `docker-compose` v1 no vale) |
-| `bash` | 3.2 o superior | Sí | Scripts `.sh` y comandos del guion. Windows: **Git Bash** o **WSL2** |
+| `bash` | 3.2 o superior | Sí | Scripts `.sh` y comandos del guion. Windows: **Git Bash** |
 | `curl` | cualquiera | Sí | Todas las pruebas del guion |
 | Editor de texto (p. ej. VS Code) | cualquiera | Sí | Editar los XML de `mi/synapse-configs/` |
 | `sed` / `dos2unix` | cualquiera | Solo si hay problemas de saltos de línea | Convertir CRLF a LF (ver §6) |
@@ -65,10 +65,7 @@ Notas de versión comprobadas en la documentación oficial de WSO2:
 Elige tu sistema. Si ya tienes `docker --version` y `docker compose version` funcionando, salta al §3.
 
 **Windows 10/11**
-1. Instala **Docker Desktop** desde <https://docs.docker.com/desktop/setup/install/windows-install/> con el *backend WSL 2* (el instalador lo propone).
-2. Instala **Git for Windows** (<https://git-scm.com/download/win>), que incluye **Git Bash**. Alternativa: usa una distribución Ubuntu en WSL2 y ejecuta todo desde allí.
-3. Abre **Docker Desktop** y espera a que indique "Engine running". Ejecuta el resto de comandos **desde Git Bash o WSL2**, no desde PowerShell ni CMD.
-4. Coloca el proyecto dentro de tu carpeta de usuario (Docker Desktop la comparte por defecto; el despliegue en caliente de MI necesita que la carpeta esté compartida).
+Sigue la [instalación de Windows desde cero](INSTALACION.md#windows-1011-desde-cero) para preparar WSL 2, Docker Desktop y Git Bash. Usa Git Bash para todos los comandos del laboratorio.
 
 **macOS**
 1. Instala **Docker Desktop** desde <https://docs.docker.com/desktop/setup/install/mac-install/> (elige Apple Silicon o Intel según tu equipo) y ábrelo.
@@ -175,7 +172,7 @@ Después, en ese equipo basta con `docker compose up -d` (no hace falta `build`)
 | Edito un XML y no cambia nada | Despliegue en caliente pendiente | Espera hasta 30 s; `docker compose logs --tail 20 mi` debe mostrar `[sync]`; si no, `docker compose restart mi` |
 | El despliegue en caliente nunca ocurre (Windows/macOS) | Carpeta del proyecto fuera de las rutas compartidas con Docker | Mueve el proyecto a tu carpeta de usuario o compártela en Docker Desktop |
 | `curl: Connection refused` justo tras `up` | MI aún arrancando | Espera a que `docker compose ps` muestre `healthy` |
-| Los scripts `.sh` fallan en Windows | Se ejecutan en PowerShell/CMD | Usa Git Bash o WSL2 |
+| Los scripts `.sh` fallan en Windows | Se ejecutan en PowerShell/CMD | Usa Git Bash |
 
 ## 10. Referencias
 
