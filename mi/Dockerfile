@@ -3,8 +3,13 @@
 FROM eclipse-temurin:21-jre
 ARG MI_VERSION=4.6.0
 ENV MI_HOME=/opt/wso2mi
-RUN apt-get update \
+# Descarga por HTTPS solo los indices de main, donde estan estas dependencias.
+RUN ubuntu_sources=/etc/apt/sources.list.d/ubuntu.sources \
+ && cp "$ubuntu_sources" /tmp/ubuntu.sources \
+ && sed -i -e '/^URIs:/s|http://|https://|g' -e 's/^Components:.*/Components: main/' "$ubuntu_sources" \
+ && apt-get update \
  && apt-get install -y --no-install-recommends curl unzip ca-certificates \
+ && mv /tmp/ubuntu.sources "$ubuntu_sources" \
  && rm -rf /var/lib/apt/lists/* \
  && curl -fsSL -o /tmp/mi.zip "https://github.com/wso2/product-integrator-mi/releases/download/v${MI_VERSION}/wso2mi-${MI_VERSION}.zip" \
  && unzip -q /tmp/mi.zip -d /opt \
